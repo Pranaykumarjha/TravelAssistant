@@ -1,51 +1,56 @@
-import { alpha } from '@mui/material/styles';
-import { makeStyles } from '@mui/styles';
+import { alpha } from "@mui/material/styles";
+import { makeStyles } from "@mui/styles";
 
-export default makeStyles((theme) => ({
+export default makeStyles(() => ({
   title: {
-    display: 'none',
-    [theme.breakpoints.up('sm')]: {
-      display: 'block',
+    display: "none",
+    "@media (min-width:600px)": {
+      display: "block",
     },
   },
+
   search: {
-    position: 'relative',
-    borderRadius: theme.shape.borderRadius,
-    backgroundColor: alpha(theme.palette.common.white, 0.15),
-    '&:hover': {
-      backgroundColor: alpha(theme.palette.common.white, 0.25),
+    position: "relative",
+    borderRadius: "4px",
+    backgroundColor: alpha("#fff", 0.15),
+    "&:hover": {
+      backgroundColor: alpha("#fff", 0.25),
     },
-    marginRight: theme.spacing(2),
+    marginRight: "16px",
     marginLeft: 0,
-    width: '100%',
-    [theme.breakpoints.up('sm')]: {
-      marginLeft: theme.spacing(3),
-      width: 'auto',
+    width: "100%",
+    "@media (min-width:600px)": {
+      marginLeft: "24px",
+      width: "auto",
     },
   },
+
   searchIcon: {
-    padding: theme.spacing(0, 2),
-    height: '100%',
-    position: 'absolute',
-    pointerEvents: 'none',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
+    padding: "0 16px",
+    height: "100%",
+    position: "absolute",
+    pointerEvents: "none",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
   },
+
   inputRoot: {
-    color: 'inherit',
+    color: "inherit",
   },
+
   inputInput: {
-    padding: theme.spacing(1, 1, 1, 0),
-    paddingLeft: `calc(1em + ${theme.spacing(4)}px)`,
-    transition: theme.transitions.create('width'),
-    width: '100%',
-    [theme.breakpoints.up('md')]: {
-      width: '20ch',
+    padding: "8px 8px 8px 0",
+    paddingLeft: "calc(1em + 32px)",
+    transition: "width 0.3s",
+    width: "100%",
+    "@media (min-width:960px)": {
+      width: "20ch",
     },
   },
+
   toolbar: {
-    display: 'flex',
-    justifyContent: 'space-between',
+    display: "flex",
+    justifyContent: "space-between",
   },
 }));

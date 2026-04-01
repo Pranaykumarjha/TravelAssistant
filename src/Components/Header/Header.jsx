@@ -1,49 +1,110 @@
-import React from 'react';
-import { useState } from 'react';
-import {Autocomplete} from '@react-google-maps/api';
-import {AppBar,Toolbar,Typography,InputBase,Box} from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
-import useStyles from './styles';
-const Header = ({setCoordinates}) => {
-    const classes = useStyles();
-    const [autocomplete, setAutocomplete] = useState(null)
+import React, { useState } from "react";
+import {
+  AppBar,
+  Toolbar,
+  Typography,
+  InputBase,
+  Box,
+  Paper,
+} from "@mui/material";
+import useStyles from "./styles";
 
-    const onLoad = (autoC) => setAutocomplete(autoC);
+const Header = ({ setCoordinates }) => {
+  const classes = useStyles();
 
-    const onPlaceChanged= () =>
-    {
-        const lat = autocomplete.getPlace().geometry.location.lat();
-      const lng = autocomplete.getPlace().geometry.location.lng()
-      setCoordinates({lat ,lng});
+  const [search, setSearch] = useState("");
+  const [results, setResults] = useState([]);
+
+  // 🔥 Fetch suggestions
+  const handleSearch = async (e) => {
+    const value = e.target.value;
+    setSearch(value);
+
+    if (value.length < 3) {
+      setResults([]);
+      return;
     }
 
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?q=${value}&format=json`
+      );
+      const data = await res.json();
 
-    return (
-        <AppBar position="static">
-            <Toolbar className={classes.toolbar}>
-                <Typography variant="h5" className={classes.title}>
-                    Travel Advisor
-                </Typography>
-                <Box display="flex">
-                    <Typography variant="h6" className={classes.title}>
-                        Explore new places
-                    </Typography>
-                     <Autocomplete onLoad={onLoad} onPlaceChanged={onPlaceChanged}> 
-                        <div className={classes.search}>
-                            <div className={classes.searchIcon}>
-                                {/* <SearchIcon /> */}
+      setResults(data);
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
-                            </div>
-                            <InputBase placeholder="Search..." classes={{
-                                root: classes.inputRoot,
-                                input: classes.inputInput,
-                            }}/>
+  // 🔥 When user selects a result
+  const handleSelect = (place) => {
+    setSearch(place.display_name);
+    setResults([]);
 
-                        </div>
-                    </Autocomplete> 
-                </Box>
-            </Toolbar>
-        </AppBar>
-    );
-}
+    setCoordinates({
+      lat: Number(place.lat),
+      lng: Number(place.lon),
+    });
+  };
+
+  return (
+    <AppBar position="static">
+      <Toolbar className={classes.toolbar}>
+        <Typography variant="h5" className={classes.title}>
+          Travel Advisor
+        </Typography>
+
+        <Box display="flex" position="relative">
+          <Typography variant="h6" className={classes.title}>
+            Explore new places
+          </Typography>
+
+          <div className={classes.search}>
+            <InputBase
+              placeholder="Search places..."
+              value={search}
+              onChange={handleSearch}
+              classes={{
+                root: classes.inputRoot,
+                input: classes.inputInput,
+              }}
+            />
+          </div>
+
+          {/* 🔥 DROPDOWN */}
+          {results.length > 0 && (
+            <Paper
+              elevation={3}
+              style={{
+                position: "absolute",
+                top: "60px",
+                left: 0,
+                width: "300px",
+                maxHeight: "300px",
+                overflowY: "auto",
+                zIndex: 1000,
+              }}
+            >
+              {results.slice(0, 5).map((place, i) => (
+                <div
+                  key={i}
+                  onClick={() => handleSelect(place)}
+                  style={{
+                    padding: "10px",
+                    cursor: "pointer",
+                    borderBottom: "1px solid #eee",
+                  }}
+                >
+                  {place.display_name}
+                </div>
+              ))}
+            </Paper>
+          )}
+        </Box>
+      </Toolbar>
+    </AppBar>
+  );
+};
+
 export default Header;

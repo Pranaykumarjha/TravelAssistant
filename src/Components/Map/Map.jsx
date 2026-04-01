@@ -1,78 +1,125 @@
-import React from "react";
-import GoogleMapReact from "google-map-react";
+import React, { useEffect } from "react";
+import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
+import "leaflet/dist/leaflet.css";
+import L from "leaflet";
 import useStyles from "./styles";
-// import mapStyles from "./mapStyles";
 import { Paper, Typography, Rating } from "@mui/material";
-import LocationOnOutlinedIcon from "@mui/icons-material/LocationOnOutlined";
 import useMediaQuery from "@mui/material/useMediaQuery";
 
-const Map = ({ setCoordinates, setBounds, coordinates, places,setChildClicked,weatherData }) => {
+// ✅ Fix default marker icons
+delete L.Icon.Default.prototype._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl:
+    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
+  iconUrl:
+    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
+  shadowUrl:
+    "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+});
+
+// 📍 Track map movement (replacement for onChange)
+const MapEvents = ({ setCoordinates, setBounds }) => {
+  const map = useMap();
+
+  useEffect(() => {
+    const handleMove = () => {
+      const center = map.getCenter();
+      const bounds = map.getBounds();
+
+      setCoordinates({ lat: center.lat, lng: center.lng });
+      setBounds({
+        ne: bounds.getNorthEast(),
+        sw: bounds.getSouthWest(),
+      });
+    };
+
+    map.on("moveend", handleMove);
+
+    return () => {
+      map.off("moveend", handleMove);
+    };
+  }, [map, setCoordinates, setBounds]);
+
+  return null;
+};
+
+const Map = ({
+  setCoordinates,
+  setBounds,
+  coordinates,
+  places,
+  setChildClicked,
+}) => {
   const classes = useStyles();
   const isDesktop = useMediaQuery("(min-width:600px)");
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
-  // const [childClicked, setchildClicked] = useState(null);
 
   return (
     <div className={classes.mapContainer}>
-      <GoogleMapReact
-        bootstrapURLKeys={{ key: apiKey }}
-        defaultCenter={coordinates}
-        center={coordinates}
-        defaultZoom={14}
-        options={{ disableDefaultUI: true, zoomControl: true  }}
-
-      
-        onChildClick={(child) => setChildClicked(child)}
-
-        onChange={(e) => {
-          setCoordinates({ lat: e.center.lat, lng: e.center.lng });
-          setBounds({ ne: e.marginBounds.ne, sw: e.marginBounds.sw });
-        }}
+      <MapContainer
+        center={[
+          coordinates?.lat || 12.9716,
+          coordinates?.lng || 77.5946,
+        ]}
+        zoom={14}
+        style={{ height: "100%", width: "100%" }}
       >
-        {places?.map((place, i) => (
-          <div
-            key={i}
-            className={classes.markerContainer}
-            lat={Number(place.latitude)}
-            lng={Number(place.longitude)}
-          >
-            {!isDesktop ? (
-              <LocationOnOutlinedIcon color="primary" fontSize="large" />
-            ) : (
-              <Paper elevation={3} className={classes.paper}>
-                <Typography
-                  className={classes.typography}
-                  variant="subtitle2"
-                  gutterBottom
-                >
-                  {place.name}
-                </Typography>
+        <MapEvents setCoordinates={setCoordinates} setBounds={setBounds} />
 
-                <img
-                  className={classes.pointer}
-                  src={
-                    place?.photo?.images?.large?.url ||
-                    "https://placehold.co/600x400?text=No+Image"
-                  }
-                  alt={place.name}
-                />
+        <TileLayer
+          attribution="&copy; OpenStreetMap contributors"
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+        />
 
-                <Rating
-                  name="read-only"
-                  size="small"
-                  value={Number(place.rating)}
-                  readOnly
-                />
-              </Paper>
-            )}
-          </div>
-        ))}
-        {/* {weatherData?.list?.map((data, i) => (
-          <div key={i} lat={data.coord.lat} lng={data.coord.lon}>
-            <img height={100} src ={`http://openweathermap.org/img/w/${data.weather[0].icon}.png`} alt="weather" />
-          </div>
-        ))} */}
-      </GoogleMapReact>
+        {places?.map((place, i) => {
+          if (!place?.latitude || !place?.longitude) return null;
+
+          return (
+            <Marker
+              key={i}
+              position={[
+                Number(place.latitude),
+                Number(place.longitude),
+              ]}
+              eventHandlers={{
+                click: () => setChildClicked(i),
+              }}
+            >
+              <Popup>
+                {!isDesktop ? (
+                  <Typography variant="subtitle2">
+                    {place.name}
+                  </Typography>
+                ) : (
+                  <Paper elevation={3} style={{ padding: "10px" }}>
+                    <Typography variant="subtitle2" gutterBottom>
+                      {place.name}
+                    </Typography>
+
+                    <img
+                      style={{
+                        width: "100px",
+                        borderRadius: "8px",
+                      }}
+                      src={
+                        place?.photo?.images?.large?.url ||
+                        "https://placehold.co/600x400?text=No+Image"
+                      }
+                      alt={place.name}
+                    />
+
+                    <Rating
+                      name="read-only"
+                      size="small"
+                      value={Number(place.rating)}
+                      readOnly
+                    />
+                  </Paper>
+                )}
+              </Popup>
+            </Marker>
+          );
+        })}
+      </MapContainer>
     </div>
   );
 };

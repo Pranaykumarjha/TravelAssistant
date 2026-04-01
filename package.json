@@ -20,8 +20,10 @@
     "axios": "^1.13.0",
     "baseline-browser-mapping": "^2.10.0",
     "google-map-react": "^2.2.5",
+    "leaflet": "^1.9.4",
     "react": "^19.1.1",
-    "react-dom": "^19.1.1"
+    "react-dom": "^19.1.1",
+    "react-leaflet": "^5.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
